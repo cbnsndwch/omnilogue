@@ -33,6 +33,34 @@ export interface ApiRequest {
   new_messages: ApiMessage[];
   response: ApiResponse | null;
   inputs: SourceLine[];
+  /** What filled the context; null for inferred requests. */
+  composition: ContextComposition | null;
+}
+
+export type ContextKind =
+  | "system_prompt"
+  | "tools"
+  | "mcp_instructions"
+  | "instructions"
+  | "skills"
+  | "agents"
+  | "hooks"
+  | "reminders"
+  | "user_prompt"
+  | "files"
+  | "tool_results"
+  | "assistant_text"
+  | "tool_calls"
+  | "thinking"
+  | "summary"
+  | "unidentified";
+
+export interface ContextComposition {
+  total: number;
+  /** `total` is the API's own count, not a sum of estimates. */
+  measured: boolean;
+  /** Non-empty parts, adding up to `total`. */
+  parts: { kind: ContextKind; tokens: number }[];
 }
 
 export type MessageSource =

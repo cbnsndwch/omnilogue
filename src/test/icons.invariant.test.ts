@@ -58,6 +58,7 @@ const LUCIDE_RUNTIME_HELPERS = new Set(["LucideProvider"]);
  * (through `<Icon>` for 24 px).
  */
 const RAW_SVG_ALLOWED: Record<string, string> = {
+  "src/components/ApiRequestsView/ContextChart.tsx": "data chart (context by category), not an icon",
   "src/components/icon/GitHubMark.tsx": "brand mark (Simple Icons); lucide 1.x ships no brand icons",
   "src/components/AnalyticsDashboard/components/TokenDistributionChart.tsx": "data chart (donut), not an icon",
   "src/components/SessionBoard/ContributionGrid.tsx": "data chart (contribution grid), not an icon",

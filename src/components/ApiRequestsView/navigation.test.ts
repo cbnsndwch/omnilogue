@@ -17,6 +17,7 @@ const base: ApiRequest = {
   new_messages: [],
   response: null,
   inputs: [],
+  composition: null,
 };
 
 const toolResultLine: SourceLine = {

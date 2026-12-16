@@ -69,6 +69,7 @@ pub(super) fn reconstruct(parsed: &ParsedLines) -> Vec<ApiRequest> {
                 new_messages,
                 response: None,
                 inputs: Vec::new(),
+                composition: None,
             }
         })
         .collect()
@@ -115,6 +116,7 @@ pub(super) fn infer_from_responses(parsed: &ParsedLines) -> Vec<(usize, ApiReque
             new_messages: Vec::new(),
             response: None,
             inputs: Vec::new(),
+            composition: None,
         };
         requests.push((first + 1, request));
     }

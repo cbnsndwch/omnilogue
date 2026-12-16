@@ -24,6 +24,19 @@
   --series-3: oklch(0.65 0.2 330);
   --series-4: oklch(0.33 0.15 285);
 
+  /* What fills a request's context. The order is the stacking order: only
+     neighbours are checked for colour-blind separation, so keep it. The chart
+     always shows its table, since some steps are under 3:1 on a light card. */
+  --context-system: #257de0;
+  --context-tools: #f47230;
+  --context-instructions: #00b894;
+  --context-skills: #f2a600;
+  --context-reminders: #ee7fac;
+  --context-user: #008a17;
+  --context-results: #6a4ce2;
+  --context-claude: #ec4647;
+  --context-unidentified: #8a8f98;
+
   /* F1c data: scalar/prior are achromatic roles, never category identities. */
   --series-scalar: var(--fg);
   --series-scalar-soft: var(--fg-3);
@@ -390,6 +403,19 @@
   --series-2: oklch(0.9 0.16 120);
   --series-3: oklch(0.8 0.12 330);
   --series-4: oklch(0.6 0.2 285);
+
+  /* What fills a request's context. The order is the stacking order: only
+     neighbours are checked for colour-blind separation, so keep it. The chart
+     always shows its table, since some steps are under 3:1 on a light card. */
+  --context-system: #338ced;
+  --context-tools: #e76624;
+  --context-instructions: #00a888;
+  --context-skills: #d28e05;
+  --context-reminders: #e24d8b;
+  --context-user: #0aac23;
+  --context-results: #9887ef;
+  --context-claude: #eb6263;
+  --context-unidentified: #7d838e;
 
   /* F1c identity: labels/icons remain mandatory; colours are not unique IDs.
      Opaque neutral badge surfaces keep text readable in all themes. */

@@ -10,7 +10,9 @@ import { ApiRequestCard } from "./ApiRequestCard";
 import { SourceLineList, ToggleAllLines } from "./SourceLineList";
 import { useOpenLines } from "./openLines";
 import { buildTimeline, inferredNotice } from "./timeline";
-import { ApiNavContext, buildLinks, type ApiNavigation } from "./navigation";
+import { anchors, ApiNavContext, buildLinks, type ApiNavigation } from "./navigation";
+import { contextColumns } from "./composition";
+import { ContextChart } from "./ContextChart";
 
 /** Classes that flash the element a link jumped to. */
 const FLASH = ["ring-2", "ring-accent"];
@@ -82,6 +84,7 @@ export function ApiRequestsView({ sessionPath, reloadKey }: ApiRequestsViewProps
   }, [sessionPath]);
 
   const timeline = useMemo(() => (view ? buildTimeline(view) : []), [view]);
+  const columns = useMemo(() => contextColumns(timeline), [timeline]);
   const shapes = useMemo(
     () => new Map<string, ApiShape>((view?.shapes ?? []).map((s) => [s.hash, s])),
     [view]
@@ -151,6 +154,9 @@ export function ApiRequestsView({ sessionPath, reloadKey }: ApiRequestsViewProps
             <Info className="w-3.5 h-3.5 mt-1 shrink-0" />
             {t(notice)}
           </p>
+        )}
+        {columns.length > 0 && (
+          <ContextChart columns={columns} onOpenRequest={(id) => reveal(id, anchors.request(id))} />
         )}
         {timeline.map((item) =>
           item.kind === "loose" ? (

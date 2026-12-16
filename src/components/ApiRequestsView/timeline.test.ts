@@ -27,6 +27,7 @@ const request = (id: string, at: number, shape: string | null = null): ApiReques
   new_messages: [],
   response: null,
   inputs: [],
+  composition: null,
 });
 
 const view = (requests: ApiRequest[], unattributed: SourceLine[]): ApiView => ({

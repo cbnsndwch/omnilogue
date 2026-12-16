@@ -5,8 +5,8 @@
  * 직접 수정하지 마세요.
  *
  * 생성 명령: pnpm run generate:i18n-types
- * 생성 시간: 2026-12-12T13:56:37.294Z
- * 총 키 개수: 2516
+ * 생성 시간: 2026-12-16T20:25:21.234Z
+ * 총 키 개수: 2546
  * Namespace 수: 13
  */
 
@@ -1661,7 +1661,7 @@ export type ErrorKeys =
   | 'error.viewDetails';
 
 /**
- * message namespace의 번역 키 (180개)
+ * message namespace의 번역 키 (210개)
  * 파일: locales/{lang}/message.json
  */
 export type MessageKeys =
@@ -1706,6 +1706,36 @@ export type MessageKeys =
   | 'messageViewer.apiView.around'
   | 'messageViewer.apiView.cacheBreakpoint'
   | 'messageViewer.apiView.collapseAll'
+  | 'messageViewer.apiView.composition.category'
+  | 'messageViewer.apiView.composition.chartLabel'
+  | 'messageViewer.apiView.composition.group.claude'
+  | 'messageViewer.apiView.composition.group.instructions'
+  | 'messageViewer.apiView.composition.group.reminders'
+  | 'messageViewer.apiView.composition.group.results'
+  | 'messageViewer.apiView.composition.group.skills'
+  | 'messageViewer.apiView.composition.group.system'
+  | 'messageViewer.apiView.composition.group.tools'
+  | 'messageViewer.apiView.composition.group.unidentified'
+  | 'messageViewer.apiView.composition.group.user'
+  | 'messageViewer.apiView.composition.grouped'
+  | 'messageViewer.apiView.composition.hint'
+  | 'messageViewer.apiView.composition.kind.agents'
+  | 'messageViewer.apiView.composition.kind.assistant_text'
+  | 'messageViewer.apiView.composition.kind.files'
+  | 'messageViewer.apiView.composition.kind.hooks'
+  | 'messageViewer.apiView.composition.kind.mcp_instructions'
+  | 'messageViewer.apiView.composition.kind.reminders'
+  | 'messageViewer.apiView.composition.kind.skills'
+  | 'messageViewer.apiView.composition.kind.summary'
+  | 'messageViewer.apiView.composition.kind.thinking'
+  | 'messageViewer.apiView.composition.kind.tool_calls'
+  | 'messageViewer.apiView.composition.kind.tools'
+  | 'messageViewer.apiView.composition.kind.user_prompt'
+  | 'messageViewer.apiView.composition.share'
+  | 'messageViewer.apiView.composition.title'
+  | 'messageViewer.apiView.composition.tokens'
+  | 'messageViewer.apiView.composition.total'
+  | 'messageViewer.apiView.composition.totalEstimated'
   | 'messageViewer.apiView.error'
   | 'messageViewer.apiView.expandAll'
   | 'messageViewer.apiView.filtersDisabled'
@@ -3684,6 +3714,36 @@ export type TranslationKey =
   | 'messageViewer.apiView.around'
   | 'messageViewer.apiView.cacheBreakpoint'
   | 'messageViewer.apiView.collapseAll'
+  | 'messageViewer.apiView.composition.category'
+  | 'messageViewer.apiView.composition.chartLabel'
+  | 'messageViewer.apiView.composition.group.claude'
+  | 'messageViewer.apiView.composition.group.instructions'
+  | 'messageViewer.apiView.composition.group.reminders'
+  | 'messageViewer.apiView.composition.group.results'
+  | 'messageViewer.apiView.composition.group.skills'
+  | 'messageViewer.apiView.composition.group.system'
+  | 'messageViewer.apiView.composition.group.tools'
+  | 'messageViewer.apiView.composition.group.unidentified'
+  | 'messageViewer.apiView.composition.group.user'
+  | 'messageViewer.apiView.composition.grouped'
+  | 'messageViewer.apiView.composition.hint'
+  | 'messageViewer.apiView.composition.kind.agents'
+  | 'messageViewer.apiView.composition.kind.assistant_text'
+  | 'messageViewer.apiView.composition.kind.files'
+  | 'messageViewer.apiView.composition.kind.hooks'
+  | 'messageViewer.apiView.composition.kind.mcp_instructions'
+  | 'messageViewer.apiView.composition.kind.reminders'
+  | 'messageViewer.apiView.composition.kind.skills'
+  | 'messageViewer.apiView.composition.kind.summary'
+  | 'messageViewer.apiView.composition.kind.thinking'
+  | 'messageViewer.apiView.composition.kind.tool_calls'
+  | 'messageViewer.apiView.composition.kind.tools'
+  | 'messageViewer.apiView.composition.kind.user_prompt'
+  | 'messageViewer.apiView.composition.share'
+  | 'messageViewer.apiView.composition.title'
+  | 'messageViewer.apiView.composition.tokens'
+  | 'messageViewer.apiView.composition.total'
+  | 'messageViewer.apiView.composition.totalEstimated'
   | 'messageViewer.apiView.error'
   | 'messageViewer.apiView.expandAll'
   | 'messageViewer.apiView.filtersDisabled'

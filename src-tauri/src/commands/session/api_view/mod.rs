@@ -14,14 +14,17 @@
 //! session resumed across that version boundary gets both kinds.
 
 mod attribution;
+mod composition;
 mod hashing;
 mod lines;
 mod requests;
 mod source_line;
+mod sources;
 #[cfg(test)]
 mod tests;
 mod text;
 
+pub use composition::Composition;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -67,6 +70,9 @@ pub struct ApiRequest {
     pub response: Option<ApiResponse>,
     /// Transcript lines that fed this request, oldest first.
     pub inputs: Vec<SourceLine>,
+    /// What filled the context; `None` for inferred requests, whose messages
+    /// were not recorded.
+    pub composition: Option<Composition>,
 }
 
 #[derive(Debug, Serialize)]
@@ -136,10 +142,12 @@ pub fn build_api_view(text: &str) -> ApiView {
     let recorded = !recorded_requests.is_empty();
     let mut requests = requests::merge(recorded_requests, requests::infer_from_responses(&parsed));
     let unattributed = attribution::attribute(&parsed, &mut requests);
+    let shapes = requests::shapes(&parsed);
+    composition::compose(&parsed, &shapes, &mut requests);
     ApiView {
         recorded,
         line_count: parsed.len(),
-        shapes: requests::shapes(&parsed),
+        shapes,
         requests,
         unattributed,
     }

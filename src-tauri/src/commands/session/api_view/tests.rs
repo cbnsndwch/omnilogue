@@ -1,3 +1,4 @@
+use super::composition::{Composition, ContextKind};
 use super::hashing::message_hash;
 use super::{build_api_view, MessageSource};
 use serde_json::{json, Value};
@@ -327,4 +328,143 @@ fn a_parent_cycle_ends_the_walk() {
     let view = build_api_view(&text);
     let inputs: Vec<usize> = view.requests[1].inputs.iter().map(|s| s.line).collect();
     assert_eq!(inputs, vec![2]);
+}
+
+fn part(composition: &Composition, kind: ContextKind) -> u64 {
+    composition
+        .parts
+        .iter()
+        .find(|p| p.kind == kind)
+        .map_or(0, |p| p.tokens)
+}
+
+/// Two requests: a prompt with CLAUDE.md and a skill listing, then the tool
+/// call it led to and that call's result. `result_hash` names the last
+/// message, so a test can make it unresolvable.
+fn composed_transcript(result_hash: Option<&str>, second_input: u64) -> String {
+    let reminder = |text: &str| format!("<system-reminder>\n{text}\n</system-reminder>");
+    let memory = "Always run the tests before a commit. ".repeat(10);
+    let skills = "deploy: ships the app to production. ".repeat(10);
+    let prompt = "please fix the failing build";
+    let first = json!([{"type": "text", "text": format!("{}\n{prompt}", reminder(&memory))}]);
+    let system = json!([{"type": "text", "text": skills.trim()}]);
+    let turn = json!([
+        {"type": "thinking", "thinking": "", "signature": "x"},
+        {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "make"}}
+    ]);
+    let result =
+        json!([{"type": "tool_result", "tool_use_id": "t1", "content": "error ".repeat(60)}]);
+    let (h1, h2) = (
+        message_hash("user", &first),
+        message_hash("system", &system),
+    );
+    let h4 = result_hash.map_or_else(|| message_hash("user", &result), str::to_string);
+    transcript(&[
+        json!({"type": "api-request-shape", "shapeHash": "s1", "shape": {
+            "system": [{"type": "text", "text": "You are Claude Code. ".repeat(20)}],
+            "tools": [{"name": "Bash", "description": "Runs a command. ".repeat(20)}]}}),
+        json!({"type": "user", "uuid": "u1", "timestamp": "2026-01-01T00:00:00Z",
+               "message": {"role": "user", "content": prompt}}),
+        json!({"type": "attachment", "uuid": "a1", "parentUuid": "u1",
+               "attachment": {"type": "instructions"}, "rendered": [{"content": reminder(&memory)}]}),
+        json!({"type": "attachment", "uuid": "a2", "parentUuid": "a1",
+               "attachment": {"type": "skill_listing"}, "rendered": [{"content": reminder(&skills)}]}),
+        json!({"type": "api-request-blob", "hash": h1, "message": {"role": "user", "content": first}}),
+        json!({"type": "api-request-blob", "hash": h2, "message": {"role": "system", "content": system}}),
+        json!({"type": "api-request", "id": "R1", "keep": 0, "tail": [h1, h2], "shapeHash": "s1",
+               "timestamp": "2026-01-01T00:00:02Z"}),
+        json!({"type": "assistant", "uuid": "x1", "parentUuid": "a2", "requestRef": "R1",
+               "message": {"id": "m1", "role": "assistant", "content": turn, "usage": {
+                   "input_tokens": 2, "cache_read_input_tokens": 600, "cache_creation_input_tokens": 98,
+                   "output_tokens": 50, "output_tokens_details": {"thinking_tokens": 30}}}}),
+        json!({"type": "user", "uuid": "u2", "parentUuid": "x1", "timestamp": "2026-01-01T00:00:05Z",
+               "message": {"role": "user", "content": result}}),
+        json!({"type": "api-request", "id": "R2", "base": "R1", "keep": 2, "shapeHash": "s1",
+               "timestamp": "2026-01-01T00:00:06Z", "tail": [message_hash("assistant", &turn), h4]}),
+        json!({"type": "assistant", "uuid": "x2", "parentUuid": "u2", "requestRef": "R2",
+               "message": {"id": "m2", "role": "assistant", "content": [{"type": "text", "text": "fixed"}],
+                           "usage": {"input_tokens": second_input, "output_tokens": 5}}}),
+    ])
+}
+
+fn compositions(transcript: &str) -> Vec<Composition> {
+    build_api_view(transcript)
+        .requests
+        .into_iter()
+        .filter_map(|r| r.composition)
+        .collect()
+}
+
+#[test]
+fn composition_splits_injected_text_by_its_source() {
+    let all = compositions(&composed_transcript(None, 900));
+    let first = &all[0];
+    assert!(first.measured);
+    assert_eq!(first.total, 700);
+    assert_eq!(first.parts.iter().map(|p| p.tokens).sum::<u64>(), 700);
+    for kind in [
+        ContextKind::SystemPrompt,
+        ContextKind::Tools,
+        ContextKind::Instructions,
+        ContextKind::Skills,
+        ContextKind::UserPrompt,
+    ] {
+        assert!(part(first, kind) > 0, "{kind:?} is missing");
+    }
+    // The prompt is 28 of some 1,600 characters, the reminder tags aside.
+    assert!(part(first, ContextKind::UserPrompt) < 40);
+    assert_eq!(part(first, ContextKind::ToolResults), 0);
+}
+
+#[test]
+fn composition_gives_measured_growth_to_what_was_added() {
+    let all = compositions(&composed_transcript(None, 900));
+    let (first, second) = (&all[0], &all[1]);
+    // 900 - 700 carried - 50 reported for the answer.
+    assert_eq!(part(second, ContextKind::ToolResults), 150);
+    assert_eq!(part(second, ContextKind::Thinking), 30);
+    assert_eq!(part(second, ContextKind::ToolCalls), 20);
+    let kept = part(second, ContextKind::Instructions);
+    assert!(kept.abs_diff(part(first, ContextKind::Instructions)) <= 1);
+}
+
+#[test]
+fn composition_identifies_an_unresolved_message_by_the_lines_that_fed_it() {
+    let all = compositions(&composed_transcript(Some("no-such-hash"), 900));
+    assert_eq!(part(&all[1], ContextKind::ToolResults), 150);
+    assert_eq!(part(&all[1], ContextKind::Unidentified), 0);
+}
+
+#[test]
+fn composition_reports_growth_its_lines_cannot_explain_as_unidentified() {
+    let all = compositions(&composed_transcript(Some("no-such-hash"), 5000));
+    assert_eq!(part(&all[1], ContextKind::Unidentified), 4250);
+    assert_eq!(part(&all[1], ContextKind::ToolResults), 0);
+    assert_eq!(all[1].total, 5000);
+}
+
+#[test]
+fn composition_still_adds_up_when_context_shrank() {
+    let all = compositions(&composed_transcript(None, 400));
+    assert_eq!(all[1].total, 400);
+    assert_eq!(all[1].parts.iter().map(|p| p.tokens).sum::<u64>(), 400);
+}
+
+#[test]
+fn inferred_requests_have_no_composition() {
+    let view = build_api_view(&transcript(&[
+        json!({"type": "user", "uuid": "u1", "message": {"role": "user", "content": "hi"}}),
+        json!({"type": "assistant", "uuid": "x1", "parentUuid": "u1", "requestId": "req_1",
+               "message": {"id": "m1", "role": "assistant", "content": [{"type": "text", "text": "hello"}]}}),
+    ]));
+    assert!(!view.recorded);
+    assert!(view.requests[0].composition.is_none());
+}
+
+#[test]
+fn composition_counts_leftover_lines_once_for_several_unresolved_messages() {
+    let one = composed_transcript(Some("no-such-hash"), 900);
+    let two = one.replace("\"no-such-hash\"", "\"no-such-hash\",\"nor-this-one\"");
+    assert_ne!(one, two);
+    assert_eq!(compositions(&one)[1].parts, compositions(&two)[1].parts);
 }
